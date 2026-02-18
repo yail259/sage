@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "tsx src/app.tsx",
-    "test": "tsx --test src/logic.test.ts",
+    "test": "tsx --test src/logic.test.ts src/diarization.test.ts",
+    "bench": "tsx src/diarization-bench.ts",
+    "bench:sweep": "tsx src/diarization-bench.ts --sweep",
     "setup": "bash setup.sh"
   },
   "dependencies": {

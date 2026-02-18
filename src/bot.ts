@@ -10,6 +10,8 @@ import {
   checkWake as checkWakeLogic,
   filterSelfEcho,
   normText,
+  shouldAccumulateLine,
+  parseTimeToMs,
   type SageAction,
 } from "./logic.js";
 import { DiarizationCoordinator } from "./diarization.js";
@@ -384,7 +386,7 @@ export class Bot extends EventEmitter<BotEvents> {
 
     // Same-line accumulation: append to last line if same speaker
     const lastLine = this.currentLines[this.currentLines.length - 1];
-    if (lastLine && lastLine.speaker !== SAGE_SPEAKER && lastLine.speaker === speaker && speaker !== -1) {
+    if (shouldAccumulateLine(lastLine, speaker, SAGE_SPEAKER)) {
       lastLine.text += ' ' + text;
       lastLine.end = endTime;
       this.uncompactedTokens += this.enc.encode(' ' + text).length;
@@ -602,14 +604,9 @@ export class Bot extends EventEmitter<BotEvents> {
     this.lastPersistedCount = this.currentLines.length;
   }
 
-  // --- Time Parsing Helper ---
+  // --- Time Parsing Helper (delegates to pure function in logic.ts) ---
   private parseTimeToMs(timeStr: string): number {
-    const [h, m, s] = timeStr.split(":").map(Number);
-    const todayMs = (h * 3600 + m * 60 + s) * 1000;
-    const start = this.meetingStartTime!;
-    const meetingTodayMs =
-      (start.getHours() * 3600 + start.getMinutes() * 60 + start.getSeconds()) * 1000;
-    return start.getTime() + (todayMs - meetingTodayMs);
+    return parseTimeToMs(timeStr, this.meetingStartTime!);
   }
 
   // --- Context for Sage ---

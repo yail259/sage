@@ -1,5 +1,40 @@
 import type { TranscriptLine } from "./bot.js";
 
+// --- Same-line Accumulation ---
+
+/**
+ * Should the new text be appended to the last transcript line (same speaker continuing)
+ * rather than creating a new line?
+ */
+export function shouldAccumulateLine(
+  lastLine: { speaker: number } | undefined,
+  newSpeaker: number,
+  sageSpeaker: number
+): boolean {
+  if (!lastLine) return false;
+  if (lastLine.speaker === sageSpeaker) return false;
+  if (newSpeaker === -1) return false;
+  if (lastLine.speaker !== newSpeaker) return false;
+  return true;
+}
+
+// --- Timestamp Conversion ---
+
+/**
+ * Convert a wall-clock "HH:MM:SS" string to epoch milliseconds,
+ * anchored to the meeting start time.
+ */
+export function parseTimeToMs(timeStr: string, meetingStart: Date): number {
+  const [h, m, s] = timeStr.split(":").map(Number);
+  const todayMs = (h * 3600 + m * 60 + s) * 1000;
+  const meetingTodayMs =
+    (meetingStart.getHours() * 3600 +
+      meetingStart.getMinutes() * 60 +
+      meetingStart.getSeconds()) *
+    1000;
+  return meetingStart.getTime() + (todayMs - meetingTodayMs);
+}
+
 // --- Action Types ---
 
 export type SageAction =

@@ -1,6 +1,5 @@
 import { Worker } from 'worker_threads';
 import { EventEmitter } from 'events';
-import { fileURLToPath } from 'url';
 
 const RING_BUFFER_SECONDS = 30;
 const SAMPLE_RATE = 16000;
@@ -10,7 +9,7 @@ const MIN_SAMPLES = SAMPLE_RATE * 2; // Need at least 2s of audio
 
 // --- Audio Ring Buffer ---
 
-class AudioRingBuffer {
+export class AudioRingBuffer {
   private buffer: Float32Array;
   private writePos = 0;
   filled = 0;
@@ -77,7 +76,7 @@ export class DiarizationCoordinator extends EventEmitter {
   async start(modelsDir: string, meetingStartMs: number): Promise<void> {
     this.meetingStartMs = meetingStartMs;
 
-    const workerPath = fileURLToPath(new URL('./diarize-worker.ts', import.meta.url));
+    const shimUrl = new URL('./diarize-worker-shim.mjs', import.meta.url);
 
     return new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => {
@@ -85,9 +84,8 @@ export class DiarizationCoordinator extends EventEmitter {
       }, 10_000);
 
       try {
-        this.worker = new Worker(workerPath, {
+        this.worker = new Worker(shimUrl, {
           workerData: { modelsDir },
-          execArgv: ['--import', 'tsx'],
         });
       } catch (err) {
         clearTimeout(timeout);
