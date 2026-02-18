@@ -1,0 +1,28 @@
+{
+  "name": "sage",
+  "version": "0.1.0",
+  "description": "Quick & dirty meeting bot powered by Claude",
+  "type": "module",
+  "bin": {
+    "sage": "./bin/sage"
+  },
+  "scripts": {
+    "start": "tsx src/app.tsx",
+    "test": "tsx --test src/logic.test.ts",
+    "setup": "bash setup.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.42",
+    "ink": "^6.7.0",
+    "js-tiktoken": "^1.0.21",
+    "node-record-lpcm16": "^1.0.1",
+    "react": "^19.2.4",
+    "sherpa-onnx-node": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.14",
+    "tsx": "^4.0.0",
+    "typescript": "^5.6.0"
+  }
+}

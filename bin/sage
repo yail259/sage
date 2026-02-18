@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+
+import { execFileSync } from "child_process";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// Models must exist — point the user to setup if not
+import fs from "fs";
+const modelsDir = path.join(root, "models");
+if (!fs.existsSync(path.join(modelsDir, "sherpa-onnx-streaming-zipformer-en-2023-06-21"))) {
+  console.error("Models not found. Run setup first:");
+  console.error(`  cd ${root} && npm run setup`);
+  process.exit(1);
+}
+
+// Run from the project root so model/notes/transcript paths resolve correctly
+process.chdir(root);
+
+// Hand off to tsx which handles TypeScript + ESM
+execFileSync(
+  path.join(root, "node_modules", ".bin", "tsx"),
+  [path.join(root, "src", "app.tsx")],
+  { stdio: "inherit", cwd: root }
+);
